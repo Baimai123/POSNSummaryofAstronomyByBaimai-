@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปดาราศาสตร์ สอวน. — ฉบับเข้าใจง่าย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#080b18;
+    --bg-panel:#10152b;
+    --bg-panel-2:#161c38;
+    --line:#2a3158;
+    --gold:#e8b24d;
+    --gold-dim:#8a6a2e;
+    --lavender:#a78bfa;
+    --moon:#dfe6f5;
+    --text:#eae7db;
+    --text-dim:#9aa0c0;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    line-height:1.7;
+    font-weight:400;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', 'IBM Plex Sans Thai', serif;
+  }
+  ::selection{ background:var(--gold); color:#1a1200; }
+
+  /* ---------- starfield ---------- */
+  #stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height:78vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    padding:8vh 8vw;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--gold);
+    margin-bottom:1.4rem;
+  }
+  .hero h1{
+    font-size:clamp(2.1rem, 5.5vw, 4.2rem);
+    font-weight:600;
+    line-height:1.15;
+    max-width:14ch;
+    margin:0 0 1.2rem 0;
+    color:var(--moon);
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--gold);
+  }
+  .hero p{
+    max-width:52ch;
+    color:var(--text-dim);
+    font-size:1.05rem;
+    margin:0;
+  }
+  .ecliptic-wrap{
+    position:absolute;
+    right:-4vw; bottom:-6vh;
+    width:min(48vw, 620px);
+    opacity:.9;
+  }
+
+  /* ---------- nav pills ---------- */
+  .nav{
+    position:sticky; top:0; z-index:5;
+    display:flex; gap:.5rem; flex-wrap:wrap;
+    padding:1rem 8vw;
+    background:rgba(8,11,24,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav a{
+    color:var(--text-dim);
+    text-decoration:none;
+    font-size:.82rem;
+    padding:.4rem .85rem;
+    border:1px solid var(--line);
+    border-radius:100px;
+    font-family:'IBM Plex Mono', monospace;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .nav a:hover{ color:var(--gold); border-color:var(--gold-dim); }
+
+  main{ position:relative; z-index:1; padding:0 8vw 10vh; }
+
+  /* ---------- section ---------- */
+  section{
+    padding:6.5vh 0;
+    border-bottom:1px solid var(--line);
+    max-width:920px;
+  }
+  section:last-of-type{ border-bottom:none; }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--gold);
+    font-size:.78rem;
+    letter-spacing:.1em;
+    margin-bottom:.6rem;
+    display:block;
+  }
+  section h2{
+    font-size:clamp(1.5rem,3vw,2.1rem);
+    color:var(--moon);
+    margin:0 0 .3rem 0;
+    font-weight:600;
+  }
+  .subhead{
+    color:var(--text-dim);
+    margin-bottom:1.8rem;
+    font-size:.98rem;
+  }
+
+  .idea-box{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-left:3px solid var(--gold);
+    border-radius:6px;
+    padding:1.2rem 1.4rem;
+    margin:1.2rem 0;
+  }
+  .idea-box b{ color:var(--gold); }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+    margin:1.4rem 0;
+  }
+  @media (max-width:680px){ .grid2{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:1.1rem 1.3rem;
+  }
+  .card h3{
+    margin:0 0 .5rem 0;
+    font-size:1rem;
+    color:var(--lavender);
+  }
+  .card p{ margin:0; font-size:.92rem; color:var(--text-dim); }
+
+  .formula{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--bg-panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:.9rem 1.1rem;
+    margin:.9rem 0;
+    font-size:.95rem;
+    color:var(--moon);
+    overflow-x:auto;
+  }
+  .formula .label{
+    display:block;
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    color:var(--text-dim);
+    font-size:.8rem;
+    margin-bottom:.3rem;
+  }
+  sup{ color:var(--gold); }
+  sub{ color:var(--gold); }
+
+  table.cheat{
+    width:100%;
+    border-collapse:collapse;
+    margin:1rem 0 0;
+    font-size:.9rem;
+  }
+  table.cheat th, table.cheat td{
+    border:1px solid var(--line);
+    padding:.6rem .7rem;
+    text-align:left;
+    vertical-align:top;
+  }
+  table.cheat th{
+    background:var(--bg-panel-2);
+    color:var(--gold);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:500;
+    font-size:.78rem;
+    letter-spacing:.04em;
+  }
+  table.cheat td{ color:var(--text-dim); }
+  table.cheat td.f{ color:var(--moon); font-family:'IBM Plex Mono', monospace; font-size:.85rem;}
+
+  .moonphase-row{
+    display:flex; gap:.9rem; margin:1.2rem 0; flex-wrap:wrap;
+  }
+  .moonphase{
+    text-align:center; width:64px;
+  }
+  .moonphase .disc{
+    width:52px; height:52px; border-radius:50%;
+    background:#1c2140; border:1px solid var(--line);
+    position:relative; margin:0 auto .4rem;
+    overflow:hidden;
+  }
+  .moonphase .disc .lit{
+    position:absolute; top:0; height:100%; background:var(--moon);
+  }
+  .moonphase span{ font-size:.68rem; color:var(--text-dim); }
+
+  .checklist{ list-style:none; padding:0; margin:1rem 0 0; }
+  .checklist li{
+    padding:.55rem 0 .55rem 1.6rem;
+    border-bottom:1px dashed var(--line);
+    position:relative;
+    font-size:.92rem;
+    color:var(--text-dim);
+  }
+  .checklist li:before{
+    content:"◆";
+    color:var(--gold);
+    position:absolute; left:0; font-size:.6rem; top:1rem;
+  }
+  .checklist b{ color:var(--text); }
+
+  .pitfall{
+    background:linear-gradient(135deg, rgba(232,178,77,.08), transparent);
+    border:1px solid var(--gold-dim);
+    border-radius:8px;
+    padding:1rem 1.2rem;
+    margin-top:1rem;
+    font-size:.9rem;
+    color:var(--text-dim);
+  }
+  .pitfall b{ color:var(--gold); }
+
+  footer{
+    padding:4vh 8vw 6vh;
+    color:var(--text-dim);
+    font-size:.82rem;
+    border-top:1px solid var(--line);
+    position:relative; z-index:1;
+  }
+  footer .display{ color:var(--gold); font-size:1rem; margin-bottom:.4rem; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="hero">
+  <span class="eyebrow">สรุปย่อ · สอวน. ดาราศาสตร์ ม.ปลาย</span>
+  <h1>ท้องฟ้าที่<em>คำนวณได้</em><br>ไม่ใช่แค่ท่องจำ</h1>
+  <p>รวม 4 เรื่องที่ถามบ่อย — ดาวค้างฟ้า, ข้างขึ้นข้างแรม, จักรราศี, และสูตรวงโคจร — อธิบายด้วยภาพและภาษาที่เข้าใจง่าย ไม่ต้องท่องสูตรเปล่า ๆ</p>
+  <svg class="ecliptic-wrap" viewBox="0 0 600 500" fill="none">
+    <ellipse cx="300" cy="260" rx="270" ry="150" stroke="#3a4270" stroke-width="1" stroke-dasharray="4 6"/>
+    <circle cx="300" cy="260" r="3" fill="#e8b24d"/>
+    <circle cx="530" cy="230" r="14" fill="#e8b24d" opacity="0.9"/>
+    <circle cx="450" cy="120" r="4" fill="#eae7db"/>
+    <circle cx="300" cy="110" r="4" fill="#eae7db"/>
+    <circle cx="150" cy="130" r="4" fill="#eae7db"/>
+    <circle cx="75" cy="260" r="4" fill="#eae7db"/>
+    <circle cx="150" cy="390" r="4" fill="#eae7db"/>
+    <circle cx="300" cy="410" r="4" fill="#eae7db"/>
+    <circle cx="450" cy="390" r="4" fill="#eae7db"/>
+  </svg>
+</div>
+
+<nav class="nav">
+  <a href="#circumpolar">① ดาวค้างฟ้า</a>
+  <a href="#moon">② ข้างขึ้นข้างแรม</a>
+  <a href="#zodiac">③ จักรราศี</a>
+  <a href="#orbits">④ สูตรวงโคจร</a>
+  <a href="#cheatsheet">⑤ ชีทรวม ม.ปลาย 69</a>
+  <a href="#syllabus">⑥ 17 หัวข้อเต็ม</a>
+  <a href="#more-formulas">⑦ สูตรเพิ่มเติม 67-68-69</a>
+  <a href="#stars-const">⑧ กลุ่มดาว & ปรากฏการณ์</a>
+  <a href="#pitfalls">⑨ จุดพลาดบ่อย</a>
+</nav>
+
+<main>
+
+  <!-- 1. CIRCUMPOLAR -->
+  <section id="circumpolar">
+    <span class="tag">01 — ทรงกลมฟ้า</span>
+    <h2>ดาวค้างฟ้าคืออะไร</h2>
+    <p class="subhead">ดาวที่ไม่เคยตกลับขอบฟ้าเลย เพราะมันอยู่ "ใกล้ขั้วฟ้า" เกินกว่าจะถูกขอบฟ้าบัง</p>
+
+    <div class="idea-box">
+      <b>ภาพในหัว:</b> จินตนาการขั้วฟ้าเหนือ (NCP) เป็นจุดสูงจากขอบฟ้าตามละติจูดที่เราอยู่ ดาวที่อยู่ใกล้จุดนี้มากพอ จะวนเป็นวงกลมเล็ก ๆ รอบขั้ว โดยวงกลมนั้น "ลอยอยู่เหนือขอบฟ้าตลอด" ไม่มีวันจมลงไป
+    </div>
+
+    <div class="formula">
+      <span class="label">เงื่อนไขดาวค้างฟ้า (ซีกโลกเหนือ, ละติจูด φ)</span>
+      δ &gt; 90° − φ &nbsp;→&nbsp; เป็นดาวค้างฟ้า
+    </div>
+
+    <p style="color:var(--text-dim); font-size:.92rem;">แค่เทียบ <b style="color:var(--text)">เดคลิเนชัน (δ)</b> ของดาวกับ <b style="color:var(--text)">90° − ละติจูดที่เราอยู่</b> — ถ้าดาวมีค่า δ สูงกว่าตัวเลขนี้ แปลว่ามันไม่มีวันตก</p>
+  </section>
+
+  <!-- 2. MOON PHASES -->
+  <section id="moon">
+    <span class="tag">02 — กลศาสตร์ท้องฟ้า</span>
+    <h2>ข้างขึ้น–ข้างแรม คิดยังไง</h2>
+    <p class="subhead">ทุกอย่างขึ้นกับมุมระหว่าง <b style="color:var(--text)">ดวงอาทิตย์ – โลก – ดวงจันทร์</b> เท่านั้น</p>
+
+    <div class="moonphase-row">
+      <div class="moonphase"><div class="disc"><div class="lit" style="left:46px;width:6px;"></div></div><span>เสี้ยว<br>ข้างขึ้น</span></div>
+      <div class="moonphase"><div class="disc"><div class="lit" style="left:26px;width:26px;"></div></div><span>ขึ้น 8 ค่ำ</span></div>
+      <div class="moonphase"><div class="disc"><div class="lit" style="left:0;width:52px;"></div></div><span>เพ็ญ<br>(15 ค่ำ)</span></div>
+      <div class="moonphase"><div class="disc"><div class="lit" style="left:0;width:26px;"></div></div><span>แรม 8 ค่ำ</span></div>
+      <div class="moonphase"><div class="disc"><div class="lit" style="left:0;width:6px;"></div></div><span>เสี้ยว<br>ข้างแรม</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>ข้างขึ้น (waxing)</h3>
+        <p>ส่วนสว่างเพิ่มขึ้นเรื่อย ๆ จนเต็มดวง ดวงจันทร์ "ตามหลัง" ดวงอาทิตย์ไปทางทิศตะวันออก จึงเห็นตอนหัวค่ำทางทิศตะวันตก</p>
+      </div>
+      <div class="card">
+        <h3>ข้างแรม (waning)</h3>
+        <p>ส่วนสว่างลดลงจากเต็มดวง เห็นดวงจันทร์ตอนเช้ามืดทางทิศตะวันออกแทน</p>
+      </div>
+    </div>
+
+    <div class="idea-box">
+      <b>ตัวเลขจำง่าย:</b> ดวงจันทร์เคลื่อนช้ากว่าดวงอาทิตย์ราว <b>50 นาที/วัน</b> และมุมห่างระหว่างสองดวงเพิ่มขึ้นราว <b>12°/วัน</b> — ใช้ 2 ค่านี้ประเมินเวลาขึ้น-ตกของจันทร์ได้คร่าว ๆ ในทุกข้อ
+    </div>
+  </section>
+
+  <!-- 3. ZODIAC -->
+  <section id="zodiac">
+    <span class="tag">03 — สุริยวิถี</span>
+    <h2>กลุ่มดาวจักรราศีอยู่ตรงไหน</h2>
+    <p class="subhead">กุญแจสำคัญ: <b style="color:var(--text)">กลุ่มดาวจักรราศี = กลุ่มดาวที่ดวงอาทิตย์เดินผ่านตลอดปี</b></p>
+
+    <ul class="checklist">
+      <li><b>ขั้นที่ 1</b> — หาว่าเดือนนั้นดวงอาทิตย์อยู่ราศีอะไรบนสุริยวิถี</li>
+      <li><b>ขั้นที่ 2</b> — กลุ่มดาวราศีนั้นจะอยู่ "ทิศเดียวกับดวงอาทิตย์" เสมอ (แค่มองไม่เห็นเพราะฟ้าสว่าง)</li>
+      <li><b>ขั้นที่ 3</b> — ราศีที่ดวงอาทิตย์เพิ่งผ่านไป จะเอียงไปทาง<b>ทิศตะวันตก</b>ของดวงอาทิตย์ ส่วนราศีที่ยังไปไม่ถึง จะอยู่ทาง<b>ทิศตะวันออก</b></li>
+      <li><b>ขั้นที่ 4</b> — ใช้อัตราหมุนของฟ้า <b>15° ต่อชั่วโมง</b> เลื่อนตำแหน่งจากเที่ยงวัน (ดวงอาทิตย์อยู่ทิศใต้) ไปยังเวลาที่โจทย์ถาม</li>
+    </ul>
+
+    <div class="formula">
+      <span class="label">ตัวอย่าง: 14.00 น. เดือนกุมภาพันธ์</span>
+      ดวงอาทิตย์ ≈ ราศีมกร–กุมภ์ (ทิศใต้ค่อนไปตะวันตกเล็กน้อย เพราะเลย 12.00 มา 2 ชม.)
+      → ราศีถัดไปตามสุริยวิถี (ยังไปไม่ถึง) จะไล่ขึ้นมาทาง <b>ทิศเหนือ-ตะวันออก</b>
+    </div>
+    <p style="color:var(--text-dim); font-size:.9rem;">โจทย์แนวนี้ไม่ต้องจำตำแหน่งราศีทั้งหมด แค่ไล่ตรรกะ 4 ขั้นด้านบนทุกครั้งก็พอ</p>
+  </section>
+
+  <!-- 4. ORBITS -->
+  <section id="orbits">
+    <span class="tag">04 — กลศาสตร์วงโคจร</span>
+    <h2>สูตรวงโคจร ฉบับ "3 สูตรทอง"</h2>
+    <p class="subhead">โจทย์วงโคจรเกือบทั้งหมดวนอยู่แค่ 3 กลุ่มสูตรนี้</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>① วงโคจรวงกลม</h3>
+        <p>ความเร็วและคาบการโคจร มาจากสมดุลแรงสู่ศูนย์กลาง = แรงโน้มถ่วง</p>
+      </div>
+      <div class="card">
+        <h3>② หามวลจากวงโคจรบริวาร</h3>
+        <p>กลับสมการข้อ ① เพื่อหามวลของวัตถุศูนย์กลาง เช่น หามวลโลกจากวงโคจรดวงจันทร์</p>
+      </div>
+      <div class="card">
+        <h3>③ พลังงาน & ความเร็วหลุดพ้น</h3>
+        <p>ใช้อนุรักษ์พลังงาน E = K + U เพื่อหาความเร็วที่ทำให้วัตถุหลุดจากแรงโน้มถ่วง</p>
+      </div>
+      <div class="card">
+        <h3>④ วงรี (เคปเลอร์)</h3>
+        <p>ใช้กึ่งแกนเอก a แทนรัศมี r และเทียบคาบระหว่างวัตถุสองดวงที่โคจรรอบมวลเดียวกัน</p>
+      </div>
+    </div>
+
+    <div class="formula"><span class="label">ความเร็ว & คาบ วงกลม</span>v = √(GM/r) &nbsp;&nbsp;|&nbsp;&nbsp; T = 2π√(r³/GM)</div>
+    <div class="formula"><span class="label">หามวลศูนย์กลาง</span>M = 4π²r³ / (GT²)</div>
+    <div class="formula"><span class="label">พลังงานรวม & ความเร็วหลุดพ้น</span>E = −GMm/(2a) &nbsp;&nbsp;|&nbsp;&nbsp; v<sub>esc</sub> = √(2GM/r)</div>
+    <div class="formula"><span class="label">กฎเคปเลอร์ข้อ 3 (วงรี)</span>T₁²/T₂² = a₁³/a₂³ &nbsp; (โคจรรอบมวลเดียวกัน)</div>
+
+    <div class="idea-box">
+      <b>เทคนิค:</b> เจอโจทย์วงโคจรให้ถามตัวเองก่อนว่า "โจทย์ให้อะไรมา 2 อย่าง แล้วถามหาอะไร" แล้วเลือกสูตรจาก 4 กลุ่มด้านบนที่มีตัวแปรตรงกันพอดี ไม่ต้องจำสูตรแยกเป็นสิบเวอร์ชัน
+    </div>
+  </section>
+
+  <!-- 5. CHEATSHEET -->
+  <section id="cheatsheet">
+    <span class="tag">05 — ภาพรวม</span>
+    <h2>ชีทรวมหัวข้อ สอวน. ม.ปลาย 69</h2>
+    <p class="subhead">โครงเนื้อหาที่ออกสอบบ่อย เรียงเป็นหน้า ๆ พร้อมสูตรหลักของแต่ละหมวด</p>
+
+    <table class="cheat">
+      <tr><th>หมวด</th><th>สิ่งที่ต้องรู้</th><th>สูตรหลัก</th></tr>
+      <tr><td>ทรงกลมฟ้า / เวลา</td><td>ขึ้น-ตก, ความสูงสูงสุด, hour angle</td><td class="f">sin h = sinφsinδ + cosφcosδcosH</td></tr>
+      <tr><td>ปฏิทิน / เวลา</td><td>solar vs sidereal, LST, leap year</td><td class="f">H = LST − α &nbsp;|&nbsp; 15° = 1 ชม.</td></tr>
+      <tr><td>วงโคจร (เคปเลอร์+นิวตัน)</td><td>ความเร็ว, มวล, พลังงาน</td><td class="f">v=√(GM/r), M=4π²r³/GT²</td></tr>
+      <tr><td>ระบบสุริยะ</td><td>ความหนาแน่น, g พื้นผิว</td><td class="f">ρ = M / (4/3 πR³)</td></tr>
+      <tr><td>แสง / โชติมาตร</td><td>ฟลักซ์, magnitude, Stefan-Boltzmann</td><td class="f">F₁/F₂ = 10^(−0.4Δm), L=4πR²σT⁴</td></tr>
+      <tr><td>ดาวฤกษ์ / HR diagram</td><td>มวล-ความสว่าง, วิวัฒนาการดาว</td><td class="f">L ∝ M^(3–4)</td></tr>
+      <tr><td>ดาราจักร / เอกภพ</td><td>กฎฮับเบิล, redshift</td><td class="f">v = H₀d, z = Δλ/λ</td></tr>
+      <tr><td>กล้องโทรทรรศน์</td><td>กำลังขยาย, ความละเอียดเชิงมุม</td><td class="f">M = f_obj/f_eye, θ≈1.22λ/D</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. FULL SYLLABUS -->
+  <section id="syllabus">
+    <span class="tag">06 — ขอบเขตสอบ</span>
+    <h2>17 หัวข้อเต็ม สอวน. ดาราศาสตร์ ม.ปลาย</h2>
+    <p class="subhead">ยึดตามหนังสือเรียน "โลก ดาราศาสตร์ และอวกาศ" สสวท. (ฉบับปรับปรุง 2560) — ใช้กับข้อสอบปี 67, 68, 69</p>
+
+    <div class="grid2">
+      <div class="card"><h3>1. ส่วนประกอบของระบบสุริยะ</h3><p>ดวงอาทิตย์, ดาวเคราะห์ 8 ดวง, ดาวเคราะห์แคระ, ดาวเคราะห์น้อย, ดาวหาง, อุกกาบาต</p></div>
+      <div class="card"><h3>2. ปฏิสัมพันธ์ภายในระบบสุริยะ</h3><p>ผลต่อโลก: ฤดูกาล, น้ำขึ้นน้ำลง, ลมสุริยะ, แสงเหนือ-ใต้</p></div>
+      <div class="card"><h3>3. ตำแหน่ง–ลักษณะดาวเคราะห์</h3><p>กลุ่มหิน vs กลุ่มแก๊ส, ระยะโคจร, คาบโคจร</p></div>
+      <div class="card"><h3>4. พิกัดและการเคลื่อนที่วัตถุท้องฟ้า</h3><p>Alt-Az, RA-Dec, เวลาดาราคติ, ขึ้น-ตก</p></div>
+      <div class="card"><h3>5. กลุ่มดาวฤกษ์และการใช้ประโยชน์</h3><p>หาทิศ, นาฬิกาดาราศาสตร์ตามฤดูกาล</p></div>
+      <div class="card"><h3>6. กาแล็กซีและเอกภพ</h3><p>ดิสก์-บัลจ์-ฮาโล, spiral/elliptical/irregular</p></div>
+      <div class="card"><h3>7. เทคโนโลยีอวกาศ</h3><p>ดาวเทียม, จรวด, กลศาสตร์วงโคจรประยุกต์</p></div>
+      <div class="card"><h3>8. ข่าวสารดาราศาสตร์สมัยใหม่</h3><p>exoplanet, gravitational waves, ภารกิจอวกาศล่าสุด</p></div>
+      <div class="card"><h3>9. สมบัติของดาวฤกษ์</h3><p>luminosity, magnitude, spectral class, HR diagram</p></div>
+      <div class="card"><h3>10. กำเนิดของเอกภพ</h3><p>Big Bang, Hubble law, อายุเอกภพ t~1/H₀</p></div>
+      <div class="card"><h3>11. การแปลงหน่วย/สัญลักษณ์วิทยาศาสตร์</h3><p>AU, pc, ly, สัญกรณ์วิทยาศาสตร์, มุม</p></div>
+      <div class="card"><h3>12. เรขาคณิตวงกลม-วงรี</h3><p>สมการวงรี, ความเยื้องศูนย์กลาง e, peri/apoapsis</p></div>
+      <div class="card"><h3>13. พีชคณิต–ตรีโกณมิติ</h3><p>เอกลักษณ์ตรีโกณ, กฎไซน์-โคไซน์, log</p></div>
+      <div class="card"><h3>14. กฎของนิวตัน</h3><p>3 ข้อ + แรงโน้มถ่วงสากล F=GMm/r²</p></div>
+      <div class="card"><h3>15. การเคลื่อนที่เส้นตรง-เส้นโค้ง</h3><p>v=u+at, การเคลื่อนที่วงกลม a_c=v²/r</p></div>
+      <div class="card"><h3>16. พลังงานและโมเมนตัม</h3><p>อนุรักษ์โมเมนตัม, พลังงานวงโคจร, v_esc</p></div>
+      <div class="card"><h3>17. คลื่นแม่เหล็กไฟฟ้าเบื้องต้น</h3><p>c=λf, สเปกตรัม, E=hf</p></div>
+    </div>
+
+    <div class="idea-box">
+      <b>สังเกต:</b> หัวข้อ 1–13 เป็นฐานความรู้ + คณิตศาสตร์ ส่วน 14–17 คือฟิสิกส์ที่เอามาคำนวณโจทย์วงโคจร/แสง/คลื่นในหัวข้อ 2–3, 9–10 — เวลาอ่านให้จับคู่ "เนื้อหาดาราศาสตร์" กับ "เครื่องมือฟิสิกส์/คณิตที่ใช้คิด" เสมอ
+    </div>
+  </section>
+
+  <!-- 7. MORE FORMULAS FROM REAL EXAMS -->
+  <section id="more-formulas">
+    <span class="tag">07 — เจาะลึกสูตรจากข้อสอบจริง</span>
+    <h2>สูตรที่เจอซ้ำ ๆ ในข้อสอบปี 67-68-69</h2>
+    <p class="subhead">นอกเหนือจาก 3 สูตรทองด้านบน นี่คือสูตรเฉพาะทางที่โจทย์ชอบดึงมาใช้</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>มุมเงยตอนผ่านเมริเดียน</h3>
+        <p>ดาวอยู่ทิศใต้ผู้สังเกต: h = 90° − φ + δ<br>ดาวอยู่ทิศเหนือผู้สังเกต: h = 90° + φ − δ</p>
+      </div>
+      <div class="card">
+        <h3>คาบซินอดิก vs ไซเดอเรียล</h3>
+        <p>ดาวเคราะห์วงใน: 1/S = 1/P − 1/E<br>ดาวเคราะห์วงนอก: 1/S = 1/E − 1/P (E = 1 ปี)</p>
+      </div>
+      <div class="card">
+        <h3>Vis-Viva (วงรีทั่วไป)</h3>
+        <p>v = √( GM(2/r − 1/a) ) — ใช้หาความเร็ว ณ ตำแหน่งใดก็ได้บนวงรี ไม่ใช่แค่ peri/apoapsis</p>
+      </div>
+      <div class="card">
+        <h3>พารัลแลกซ์ → ระยะทาง</h3>
+        <p>d (พาร์เซก) = 1 / p (พิลิปดา, arcsec) — สูตรพื้นฐานหาระยะดาวใกล้ ๆ</p>
+      </div>
+      <div class="card">
+        <h3>Distance Modulus</h3>
+        <p>m − M = 5 log₁₀(d) − 5 &nbsp;(d เป็นพาร์เซก) หรือเขียนเป็น 5log(d/10pc)</p>
+      </div>
+      <div class="card">
+        <h3>อุณหภูมิสมดุลของโลก</h3>
+        <p>σT⁴ = (1−A)·L/(16πd²) — A คืออัลบีโด ใช้แนวคิดเดียวกับ Stefan-Boltzmann</p>
+      </div>
+    </div>
+
+    <div class="formula"><span class="label">กฎโคไซน์บนทรงกลม (spherical trig)</span>cos c = cos a·cos b + sin a·sin b·cos C</div>
+    <div class="formula"><span class="label">คลื่นแม่เหล็กไฟฟ้า</span>c = λf &nbsp;|&nbsp; E = hf &nbsp;(c ≈ 3.0×10⁸ m/s)</div>
+    <div class="formula"><span class="label">การเคลื่อนที่เส้นตรง (ความเร่งคงที่)</span>v = u + at &nbsp;|&nbsp; s = ut + ½at² &nbsp;|&nbsp; v² = u² + 2as</div>
+    <div class="formula"><span class="label">การเคลื่อนที่วงกลม</span>a_c = v²/r = ω²r &nbsp;|&nbsp; ω = 2π/T &nbsp;|&nbsp; v = ωr</div>
+    <div class="formula"><span class="label">ค่าคงที่ต้องจำ</span>1 AU ≈ 1.5×10¹¹ m &nbsp;|&nbsp; 1 pc ≈ 3.09×10¹⁶ m ≈ 3.26 ly &nbsp;|&nbsp; ค่าคงที่สุริยะ ≈ 1360 W/m²</div>
+
+    <div class="idea-box">
+      <b>เวลาดาราคติ:</b> Sidereal day = 23h 56m 4s (เทียบดาวไกล) ส่วน Solar day = 24h (เทียบดวงอาทิตย์) — เพราะโลกโคจรรอบดวงอาทิตย์ไปด้วย ดาวจึงขึ้นเร็วขึ้นวันละ ~4 นาทีเสมอ
+    </div>
+  </section>
+
+  <!-- 8. CONSTELLATIONS & PHENOMENA -->
+  <section id="stars-const">
+    <span class="tag">08 — จำให้ขึ้นใจ</span>
+    <h2>กลุ่มดาว, สเปกตรัม, และปรากฏการณ์ที่ออกสอบ</h2>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>ลำดับสเปกตรัมดาวฤกษ์ (ร้อน→เย็น)</h3>
+        <p>O – B – A – F – G – K – M<br><span style="color:var(--text-dim);font-size:.82rem;">จำ: "Oh Be A Fine Girl/Guy, Kiss Me"</span></p>
+      </div>
+      <div class="card">
+        <h3>กลุ่มดาวที่ควรจำ</h3>
+        <p>Orion, Scorpius, Ursa Major/Minor, Cassiopeia, Cygnus, Leo, Taurus, Sagittarius</p>
+      </div>
+      <div class="card">
+        <h3>ดาวสว่างสำคัญ</h3>
+        <p>Sirius, Vega, Arcturus, Betelgeuse, Rigel, Polaris</p>
+      </div>
+      <div class="card">
+        <h3>วิวัฒนาการดาวฤกษ์</h3>
+        <p>เนบิวลา → Main Sequence → (Giant/Supergiant) → White Dwarf หรือ Neutron Star/Black Hole ตามมวลตั้งต้น</p>
+      </div>
+    </div>
+
+    <ul class="checklist">
+      <li><b>Retrograde motion</b> — การเคลื่อนที่ถอยหลังปรากฏของดาวเคราะห์เมื่อโลกแซง</li>
+      <li><b>Opposition / Conjunction</b> — ตำแหน่งดาวเคราะห์เทียบดวงอาทิตย์-โลกเป็นเส้นตรง</li>
+      <li><b>Transit</b> — ดาวเคราะห์ผ่านหน้าดาวฤกษ์ (ใช้หาดาวเคราะห์นอกระบบด้วย)</li>
+      <li><b>วัฏจักรสุริยะ 11 ปี</b> — sunspot, solar flare, corona, solar wind เปลี่ยนตามรอบนี้</li>
+      <li><b>สุริยุปราคา/จันทรุปราคา</b> — เกิดเมื่อดวงจันทร์อยู่ใกล้โหนดวงโคจรพอดี</li>
+    </ul>
+  </section>
+
+  <!-- 9. PITFALLS -->
+  <section id="pitfalls">
+    <span class="tag">09 — กันพลาด</span>
+    <h2>จุดที่คนมักคำนวณผิด</h2>
+
+    <div class="pitfall">
+      <b>หน่วยมุม-เวลา:</b> อย่าลืม 1 ชั่วโมง = 15° เสมอ และเวลา sidereal (23h56m) ไม่เท่ากับ solar day (24h) — โจทย์ชอบแอบทดสอบตรงนี้
+    </div>
+    <div class="pitfall">
+      <b>เลขยกกำลังใน magnitude:</b> ซ้อม −0.4Δm ให้คล่องมือ จำ benchmark ไว้ Δm=1→2.5เท่า, Δm=2→6.3เท่า, Δm=5→100เท่า
+    </div>
+    <div class="pitfall">
+      <b>การปัดเลข:</b> โจทย์โอลิมปิกมักให้ตัวเลขเยอะโดยตั้งใจ ให้ปัดอย่างมีสติ (เช่น π≈3 หรือ 3.14 ตามความละเอียดที่โจทย์ต้องการ) อย่าปัดจนคำตอบคลาดเคลื่อนเกินที่โจทย์ยอมรับ
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="display">พร้อมลุยข้อสอบ ✦</div>
+  หน้านี้สรุปจากบทสนทนาที่ผ่านมาเรื่องดาราศาสตร์ สอวน. — ใช้ทบทวนก่อนสอบได้เลย<br>
+  <span style="color:var(--text-dim);">ผู้จัดทำ: ธัชชัย ใจกล้า</span>
+</footer>
+
+<script>
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [];
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = document.body.scrollHeight;
+    stars = [];
+    const count = Math.floor((w*h)/9000);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*1.3 + 0.2,
+        p: Math.random()*Math.PI*2,
+        speed: Math.random()*0.02 + 0.005
+      });
+    }
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){
+      const tw = 0.5 + 0.5*Math.sin(t*s.speed + s.p);
+      ctx.globalAlpha = 0.25 + tw*0.65;
+      ctx.fillStyle = '#eae7db';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>
